@@ -26,7 +26,9 @@ test('seul firebase-db.js parle à un service tiers (Firebase)', () => {
 
 test('la main a autant de doigts levés que la valeur', () => {
   for (let n = 1; n <= 5; n += 1) {
-    const up = handShapes(n).filter((s) => !s.attrs['fill-opacity']).length - 1; // moins la paume
+    const shapes = handShapes(n);
+    assert.ok(shapes.every((s) => !('fill-opacity' in s.attrs)), 'une seule couleur pleine');
+    const up = shapes.filter((s) => s.up).length;
     assert.equal(up, n);
   }
 });

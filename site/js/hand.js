@@ -1,4 +1,5 @@
 // Main dessinée en SVG, de 1 à 5 doigts levés (index, majeur, annulaire, auriculaire, puis pouce).
+// Une seule couleur pleine : les doigts repliés forment les jointures du poing, sans transparence.
 // Ni police d'icônes ni emoji : le rendu est le même partout. La couleur suit `currentColor`.
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -12,24 +13,26 @@ const FINGERS = [
 ];
 const WIDTH = 5.6;
 
-/** Formes de la main pour `count` doigts levés : [{ tag, attrs }]. */
+/** Formes de la main pour `count` doigts levés : [{ tag, up, attrs }] (`up` : doigt levé). */
 export function handShapes(count) {
   const n = Math.max(0, Math.min(5, Math.trunc(count)));
-  const shapes = [{ tag: 'rect', attrs: { x: 8, y: 19, width: 26.6, height: 22, rx: 7.5 } }];
+  const shapes = [{ tag: 'rect', up: false, attrs: { x: 8, y: 19, width: 26.6, height: 22, rx: 7.5 } }];
   FINGERS.forEach((finger, i) => {
     const up = i < n;
     shapes.push({
       tag: 'rect',
+      up,
       attrs: up
         ? { x: finger.x, y: finger.top, width: WIDTH, height: 24 - finger.top, rx: WIDTH / 2 }
-        : { x: finger.x, y: 15.5, width: WIDTH, height: 8, rx: WIDTH / 2, 'fill-opacity': 0.45 },
+        : { x: finger.x, y: 15.5, width: WIDTH, height: 8, rx: WIDTH / 2 },
     });
   });
   shapes.push({
     tag: 'rect',
+    up: n >= 5,
     attrs: n >= 5
       ? { x: 6.5, y: 16, width: WIDTH, height: 19, rx: WIDTH / 2, transform: 'rotate(-27 9.3 35)' }
-      : { x: 4.5, y: 26, width: 15, height: WIDTH, rx: WIDTH / 2, 'fill-opacity': 0.45 },
+      : { x: 5.5, y: 25, width: 8, height: 10, rx: 4 },
   });
   return shapes;
 }
