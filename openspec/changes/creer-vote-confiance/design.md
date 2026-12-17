@@ -25,7 +25,7 @@ Dépôt neuf. Le dépôt `roti` donne le modèle complet : salles à code avec a
 - **Données** (branche `confiance`) : les votes sont rangés par tour.
   ```
   confiance/expiry/{code}                          { createdAt, hostUid }   réservation du code, purge à 30 jours
-  confiance/rooms/{code}/meta                      { hostUid, createdAt, title, status: open|revealed, round: 1..20 }
+  confiance/rooms/{code}/meta                      { hostUid, createdAt, title, status: open|revealed, round: "1".."20" }
   confiance/rooms/{code}/rounds/{n}/votes/{uid}    1 à 5
   confiance/rooms/{code}/rounds/{n}/comments/{cid} texte (1 à 500 caractères)
   confiance/rooms/{code}/rounds/{n}/mine/{uid}     cid du commentaire de ce participant, lisible par lui seul
@@ -34,9 +34,9 @@ Dépôt neuf. Le dépôt `roti` donne le modèle complet : salles à code avec a
   ```
   Alternative écartée : un seul jeu de votes effacé à chaque tour, avec un résumé recopié dans un historique par l'animateur. Les résumés seraient écrits par le client, donc falsifiables, et il faudrait des règles de validation comme celles de l'historique de la Météo. Avec un nœud par tour, l'historique est fait des votes eux-mêmes.
 
-- **Tour en cours** : `meta.round` désigne le tour ouvert aux votes. Les règles n'autorisent l'écriture de `rounds/{n}/votes` et `rounds/{n}/comments` que si `n` vaut `meta.round` et `status` vaut `open`. La lecture de `rounds/{n}/votes` et `comments` est permise à l'animateur, ou à tous si `n` est inférieur à `meta.round` (tour terminé) ou si le tour en cours est révélé. `mine` et `claimed` suivent exactement le schéma du ROTI, par tour.
+- **Tour en cours, rangé en chaîne** : `meta.round` (« 1 » à « 20 ») désigne le tour ouvert aux votes. C'est une chaîne et non un nombre, pour que les règles comparent `$n` (toujours une chaîne) à `meta.round` sans conversion de nombre en texte, dont le comportement dans le langage des règles n'a pas pu être vérifié sur l'émulateur Firebase. Les règles n'autorisent l'écriture de `rounds/{n}/votes`, `comments` et `mine` que si `n` vaut `meta.round` et, pour les votes et commentaires, si `status` vaut `open`. La lecture de `rounds/{n}/votes` et `comments` est permise à l'animateur, ou à tous si `n` diffère de `meta.round` (tour terminé ; un tour à venir est vide) ou si le tour en cours est révélé. `mine` et `claimed` suivent exactement le schéma du ROTI, par tour.
 
-- **Nouveau tour** : réservé à l'animateur, possible seulement après une révélation ; une écriture `meta` qui passe `round` à `n + 1` et `status` à `open`. Les règles imposent `round` égal à l'ancienne valeur ou à l'ancienne plus un, au plus 20. Les participants voient le nouveau tour s'ouvrir, leurs boutons redeviennent vides ; leur vote du tour précédent n'est pas reporté.
+- **Nouveau tour** : réservé à l'animateur, possible seulement après une révélation ; une écriture `meta` qui passe `round` à `n + 1` et `status` à `open`. Faute d'arithmétique sur des chaînes, les règles n'imposent pas « n + 1 » mais garantissent l'essentiel : changement de tour seulement après la révélation, vers un tour encore vierge (aucune donnée sous `rounds/{nouveau}`), nouveau tour ouvert aux votes, au plus « 20 ». Un tour terminé ne peut donc jamais être rouvert aux votes. Le store passe toujours à `n + 1`. Les participants voient le nouveau tour s'ouvrir, leurs boutons redeviennent vides ; leur vote du tour précédent n'est pas reporté.
 
 - **Rouvrir les votes** : comme le ROTI, `status` repasse à `open` sans changer `round` ; votes et commentaires du tour sont conservés et de nouveau cachés.
 
