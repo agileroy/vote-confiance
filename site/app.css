@@ -361,14 +361,9 @@ input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 
 @media (max-width: 560px) { .toolbox-link span { display: none; } .toolbox-link { padding: 8px; } }
 
 /* Tuto vidéo de l'accueil : visible d'emblée, sans prendre toute la largeur (comme le ROTI) */
-.hero-video {
-  margin: 0; width: 100%; max-width: 560px; justify-self: end;
-  /* L'arrondi est porté par le cadre : Safari ne découpe ni le fond ni les commandes d'une vidéo arrondie. */
-  border-radius: 16px; overflow: hidden; isolation: isolate; -webkit-mask-image: -webkit-radial-gradient(white, black);
-  background: #12261f; border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-  box-shadow: 0 28px 48px -30px rgb(0 0 0 / .6);
-}
-.hero-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: transparent; border-radius: 0; }
+/* Coins arrondis : le cadre porte bordure et ombre, la vidéo est découpée par clip-path (Safari n'arrondit pas le fond ni les commandes d'une vidéo). */
+.hero-video { margin: 0; width: 100%; max-width: 560px; justify-self: end; border-radius: 16px; border: 1px solid color-mix(in srgb, currentColor 18%, transparent); box-shadow: 0 28px 48px -30px rgb(0 0 0 / .6); background: #12261f; }
+.hero-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: transparent; border-radius: calc(16px - 1px); clip-path: inset(0 round calc(16px - 1px)); }
 @media (max-width: 820px) { .hero-video { justify-self: stretch; max-width: 620px; } }
 @media (max-width: 820px) { #screen-home .hero-steps { display: none; } }
 
