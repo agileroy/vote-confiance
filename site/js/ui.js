@@ -70,6 +70,23 @@ function qrSvg(url) {
   }
 }
 
+/** Copie dans le presse-papiers, avec repli par sélection d'un champ caché ; renvoie true si c'est copié. */
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const field = el('textarea', { readonly: true, 'aria-hidden': 'true', class: 'visually-hidden' });
+    field.value = text;
+    document.body.append(field);
+    field.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    field.remove();
+    return ok;
+  }
+}
+
 /** Boîte de confirmation ; renvoie true si l'utilisateur confirme. */
 function confirmAction(title, message, okLabel) {
   const dialog = $('confirm-dialog');
@@ -562,13 +579,29 @@ export async function startApp(store, { demo = false } = {}) {
   /* ------------------------------------------------------------ Vue animateur */
 
   const qrReady = loadScript('vendor/qrcode-generator-1.4.4.js?v=__VERSION__');
-  const hostActions = { code: null, title: () => '', summary: () => '' };
+  const hostActions = { code: null, joinUrl: '', title: () => '', summary: () => '' };
+
+  // Copier le lien du vote en un clic, depuis le pictogramme à côté de l'adresse.
+  let copyTimer;
+  $('join-copy').addEventListener('click', async () => {
+    const copied = await copyText(hostActions.joinUrl);
+    $('join-copy').classList.toggle('is-done', copied);
+    $('copy-status').textContent = copied ? 'Lien copié' : `Copie impossible : ${hostActions.joinUrl}`;
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => {
+      $('join-copy').classList.remove('is-done');
+      $('copy-status').textContent = '';
+    }, 2500);
+  });
 
   function showHost(code) {
     showScreen('screen-host');
     const joinUrl = absoluteUrl({ salle: code });
     $('join-code').textContent = code;
     $('join-url').textContent = joinUrl.replace(/^https?:\/\//, '');
+    hostActions.joinUrl = joinUrl;
+    $('join-copy').classList.remove('is-done');
+    $('copy-status').textContent = '';
     $('qr').innerHTML = '';
     qrReady.then(() => { $('qr').innerHTML = qrSvg(joinUrl); });
     $('host-results').hidden = true;

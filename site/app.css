@@ -393,3 +393,16 @@ input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 
 .vote-results { display: flex; flex-direction: column; gap: 12px; }
 .status-yes { background: var(--yes-soft); color: var(--yes); }
 .status-no { background: var(--danger-bg); color: var(--danger-text); }
+
+/* Copier le lien du vote en un clic (même pictogramme que le poker planning) */
+.copy-button {
+  display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; margin: -4px 0 -2px 4px;
+  vertical-align: middle; border: 1px solid transparent; border-radius: 8px; background: transparent;
+  color: var(--muted); cursor: pointer;
+}
+.copy-button:hover { color: var(--accent); background: var(--surface-2); }
+.copy-button .icon-check { display: none; }
+.copy-button.is-done { color: var(--yes); background: var(--yes-soft); }
+.copy-button.is-done .icon-copy { display: none; }
+.copy-button.is-done .icon-check { display: block; }
+.copy-status { min-height: 1.2em; margin-top: -8px; color: var(--yes); font-size: 0.875rem; font-weight: 600; }
