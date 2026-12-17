@@ -1,0 +1,37 @@
+schema: spec-driven
+
+# Project context: constraints an agent cannot infer from the code.
+context: |
+  Rédiger tous les artefacts OpenSpec (proposal, design, specs, tasks) en français.
+  Vote de confiance (poing de 1 à 5, « fist of five ») pour les réunions de l'auteur (PI Planning, sprint planning,
+  engagement sur un plan), sans publicité, dépôt public.
+  L'animateur crée une salle par vote ; chaque participant montre de 1 à 5 doigts depuis son téléphone et peut
+  laisser un commentaire anonyme (« Qu'est-ce qui te ferait monter d'un doigt ? »). Chaque valeur a un libellé :
+  1 « Je ne m'engage pas : c'est bloquant », 2 « J'ai de fortes réserves », 3 « J'ai des réserves, mais je m'engage »,
+  4 « Je suis confiant », 5 « Je suis très confiant ».
+  Verdict (règle SAFe) : l'équipe s'engage si la moyenne est d'au moins 3 ; les votes à 1 ou 2 sont toujours mis
+  en avant, pour que ces personnes s'expriment avant de conclure.
+  Tours : après la discussion, l'animateur lance un nouveau tour qui repart de zéro ; les tours précédents restent
+  visibles (évolution de la moyenne et du verdict). « Rouvrir les votes » accueille un retardataire dans le tour en cours.
+  Anonymat : aucun prénom demandé ; le vote et le commentaire sont dissociés, personne (pas même l'animateur)
+  ne peut relier un commentaire à un vote. Les votes et commentaires restent cachés jusqu'à ce que l'animateur
+  clique sur « Révéler ».
+  Gestion des salles : l'animateur retrouve dans son navigateur la liste des votes qu'il a créés, peut les rouvrir
+  et les supprimer ; les salles sont supprimées automatiquement après 30 jours.
+  Modèle : le dépôt roti (https://github.com/agileroy/roti), dont ce dépôt reprend l'architecture, le style et les tests.
+  Hébergement : site statique sur GitHub Pages (https://agileroy.github.io/vote-confiance/), sans serveur à maintenir.
+  Temps réel : Firebase Realtime Database (offre gratuite, connexion anonyme) dans le projet Firebase roti-vleroy,
+  partagé avec le ROTI, la météo du sprint et le quiz. Les règles (database.rules.json) sont publiées uniquement
+  depuis le dépôt roti : la branche confiance s'y ajoute avec ses tests (tests/confiance-rules.test.mjs), puis le
+  fichier est recopié dans tests/database.rules.json de ce dépôt.
+  Aucun autre service tiers (ni police web, ni CDN, ni traceur, ni publicité). N'utiliser que HTTPS (port 443).
+  Le VPN de l'entreprise (proxy Zscaler) bloque GitHub Pages et Firebase : les participants votent depuis
+  leur téléphone, via le QR code affiché par l'animateur.
+  Stack : HTML/CSS/JavaScript vanilla en modules ES, sans framework ni étape de build (dossier site/).
+  Identité visuelle des outils frères : mêmes couleurs de base, polices système, thème clair et sombre avec
+  bouton de bascule mémorisé.
+  Architecture : site/js/confiance-core.js (logique pure, testée avec Node.js), site/js/confiance-store.js (actions
+  sur la base), site/js/firebase-db.js (seul module qui parle à Firebase), site/js/memory-db.js (même interface en
+  mémoire : tests et mode démo ?demo), site/js/ui.js (interface).
+  Tests : lanceur intégré de Node.js (npm test), à faire évoluer avec chaque changement de comportement ;
+  la publication GitHub Actions est bloquée si un test échoue.
