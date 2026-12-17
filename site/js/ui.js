@@ -219,8 +219,6 @@ export async function startApp(store, { demo = false } = {}) {
 
   $('demo-chip').hidden = !demo;
   $('brand-mark').append(handSvg(5));
-  $('hero-scale').replaceChildren(...VALUES_DESC.map((value) => el('li', { class: value === SEUIL_ENGAGEMENT ? 'is-seuil' : null },
-    el('span', { class: 'finger-num', text: String(value) }), handSvg(value), el('span', { text: labelFor(value) }))));
 
   try {
     await Promise.race([

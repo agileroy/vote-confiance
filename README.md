@@ -23,6 +23,10 @@
 - **Mes votes** : l'accueil liste les votes créés dans ce navigateur (sujet, date, nombre de tours, résultat du dernier tour), à rouvrir ou à supprimer. Les salles sont supprimées 30 jours après leur création.
 - **Mode démo** : avec `?demo` dans l'adresse, l'outil fonctionne sans Firebase, entre les onglets d'un même navigateur.
 
+## Tuto vidéo
+
+Un tuto vidéo d'environ 1 min 25, avec voix off et sous-titres, est intégré à l'accueil (`site/video/`) : créer un vote, copier le lien, voter et commenter, révéler le verdict, lancer un nouveau tour, copier la synthèse. Il est filmé sur le site en mode démo, avec quatre participants dans d'autres onglets.
+
 ## Réseau d'entreprise
 
 Le VPN de l'entreprise (proxy Zscaler) bloque GitHub Pages et Firebase : voter depuis son téléphone, hors VPN, via le QR code.
